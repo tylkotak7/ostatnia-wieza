@@ -78,6 +78,7 @@ button:disabled{opacity:.5;cursor:default}
 .duo{display:flex;justify-content:space-between;width:100%;gap:8px}.duo>div{display:flex;flex-direction:column;gap:4px}.duo .r{align-items:flex-end}
 .fl small{display:block}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(5,3,15,.5) 100%),linear-gradient(to bottom,transparent 55%,rgba(150,130,200,.14))}
+#menu{background:linear-gradient(rgba(5,4,15,.05),rgba(5,4,15,.15) 40%,rgba(5,4,15,.7)),url(img/title.webp) center top/cover no-repeat fixed}#menu>.card{margin:42vh auto 16px;background:rgba(29,26,58,.9)}
 @media (prefers-reduced-motion:reduce){.card{animation:none}#say{transition:none}}
 </style>
 </head>
@@ -345,6 +346,7 @@ function buildGround(m){if(!READY||!m)return;const GSC=2.6,W=GN*TX*2,H=GN*TY*2+3
  k.strokeStyle='rgba(0,0,0,.06)';k.lineWidth=.25;k.beginPath();for(let i=0;i<=GN;i++){let a=iso(i,0),b=iso(i,GN);k.moveTo(...a);k.lineTo(...b);a=iso(0,i);b=iso(GN,i);k.moveTo(...a);k.lineTo(...b)}k.stroke();
  m.D.slice().sort((a,b)=>a.x+a.y-b.x-b.y).forEach(d=>{const p=iso(d.x,d.y),im=IM[d.t],w=(d.t=='tree'?20:15)*d.s,h=w*im.height/im.width;k.drawImage(im,p[0]-w/2,p[1]-h*(d.t=='tree'?.95:.85),w,h)})});m.GW=W;m.GH=H}
 Promise.all(IMN.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[n]=i;r()};i.onerror=()=>r();i.src='img/'+n+'.png'}))).then(()=>{READY=IMN.every(n=>IM[n]);if(READY){[['tree',112],['rock',80],['chest',64]].forEach(([n,w])=>{IM[n]=downTo(IM[n],w)});buildGround(MAP);SP.mage=imgSprite(IM.mage,6,32);SP.necro=imgSprite(IM.necro,6,32);for(const u in UH){const im=IM['u_'+u],sp=imgSprite(im,3,1,Math.round(UH[u]*4.2));sp.h=UH[u]*1.04;sp.w=sp.h*sp.W/sp.H;sp.fl=UFL[u];SP[u]=sp}if(state=='menu')menuUI()}});
+[['sky','webp'],['sea','webp'],['moon','png'],['refl','png'],['clouds','png']].forEach(([n,e])=>{const i=new Image();i.onload=()=>{IM[n]=i;BGC=null;SEAC=null;BD=null};i.src='img/'+n+'.'+e});
 MAP=mkMap(S.mode||'duel');
 // ================= STAN GRY =================
 let G=null,state='menu',tm=0,CAM={x:0,y:60,k:2},FLASH=0;let CAPPED=false;let OVL=null;const SHD=tex(32,16,k=>{const g=k.createRadialGradient(16,8,0,16,8,16);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');k.setTransform(1,0,0,.5,0,4);k.fillStyle=g;k.fillRect(0,0,32,32)});
@@ -471,12 +473,12 @@ const SKYC=Array.from({length:7},()=>({x:Math.random()*1.3,y:rnd(.04,.42),s:rnd(
 let BGC=null,SEAC=null,REFC=null,CLC=null;
 let BD=null,BDH=null;function backdrop(cw,ch,k){if(!CLC)CLC=tex(256,64,q=>{q.fillStyle='rgba(175,165,220,.09)';for(let j=0;j<5;j++){q.beginPath();q.ellipse(128+(j-2)*35,32-Math.sin(j*1.7)*8,64,20,0,0,7);q.fill()}});
  const hy=Math.round((iso(0,0,0)[1]-14-CAM.y)*k+ch/2);const sz=!BD||BD.width!=cw||BD.height!=ch;if(sz||Math.abs(hy-BDH)>1){BDH=hy;if(sz)BD=tex(cw,ch,()=>{});const q=BD.getContext('2d');q.setTransform(1,0,0,1,0,0);q.drawImage(BGC,0,0);seaSea(q,cw,ch,hy)}
- X.drawImage(BD,0,0);SKYC.forEach(c=>{const x=((c.x+tm*c.v)%1.4-.2)*cw,y=c.y*ch,r=cw*.12*c.s;X.drawImage(CLC,x-r*1.6,y-r*.4,r*3.2,r*.8)})}
+ X.drawImage(BD,0,0);SKYC.forEach((c,i)=>{const x=((c.x+tm*c.v)%1.4-.2)*cw,y=c.y*ch,r=cw*.12*c.s;if(IM.clouds){X.globalAlpha=.6;X.drawImage(IM.clouds,(i%6)*256,0,256,128,x-r*1.6,y-r*.8,r*3.2,r*1.6);X.globalAlpha=1}else X.drawImage(CLC,x-r*1.6,y-r*.4,r*3.2,r*.8)})}
 function seaSea(q,cw,ch,hy){if(hy>=ch)return;
  if(!SEAC||SEAC.width!=cw||SEAC.height!=ch){SEAC=tex(cw,ch,p=>{const wg=p.createLinearGradient(0,0,0,ch);wg.addColorStop(0,'#2d2c5e');wg.addColorStop(.12,'#17183f');wg.addColorStop(1,'#0a0a22');p.fillStyle=wg;p.fillRect(0,0,cw,ch);p.fillStyle='rgba(210,190,255,.18)';p.fillRect(0,0,cw,Math.max(1,DPR));
    p.fillStyle='rgba(150,160,230,.16)';for(let i=0;i<90;i++){const ry=((i*71)%1000)/1000*ch,t=ry/ch,rx=((i*137*7)%(cw+120))-60,rw=(6+(i%5)*6)*DPR*(.3+t);p.fillRect(rx,ry,rw,DPR)}});
   REFC=tex(Math.round(70*DPR),ch,p=>{const w0=p.canvas.width;for(let y=0;y<ch;y+=3*DPR){const t=y/ch,w=(5+t*46)*DPR*(.55+.45*Math.sin(y*.05));p.fillStyle=`rgba(255,240,200,${.32*(1-t*.75)})`;p.fillRect(w0/2-w/2+Math.sin(y*.13)*4*DPR,y,w,1.3*DPR)}})}
- q.drawImage(SEAC,0,hy);q.drawImage(REFC,cw*.8-REFC.width/2,hy)}
+ q.drawImage(SEAC,0,hy);if(IM.sea){const h=Math.max(ch-hy,ch*.3),w=IM.sea.width*h/IM.sea.height;for(let x=0;x<cw;x+=w)q.drawImage(IM.sea,x,hy,w,h)}if(IM.refl){const w=Math.min(cw*.32,110*DPR),h=Math.min(ch-hy,w*IM.refl.height/IM.refl.width);q.globalAlpha=.85;q.drawImage(IM.refl,cw*.8-w/2,hy,w,h);q.globalAlpha=1}else q.drawImage(REFC,cw*.8-REFC.width/2,hy)}
 function foam(){X.strokeStyle='rgba(220,230,255,.35)';X.lineWidth=.7;X.setLineDash([3,2.5]);X.lineDashOffset=-tm*4;X.beginPath();[iso(-.3,GN+.3,-3),iso(GN+.3,GN+.3,-3),iso(GN+.3,-.3,-3)].forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.stroke();X.setLineDash([]);X.lineDashOffset=0}
 // ================= AKTUALIZACJA =================
 function updT(T,dt){const n=fl(T);T.cast=Math.max(0,T.cast-dt);
@@ -559,9 +561,9 @@ function camTarget(){const cw=cv.width,ch=cv.height;let minY=1e9,maxY=-1e9,minX=
  else{const T=G.P,h=T.coll?T.fh:topOf(T).top+LIFT+1.5;add(HC.x,HC.y,h,26);add(HC.x+6,HC.y-6,0,0);add(HC.x-6,HC.y+6,0,0);add(HC.x+6.5,HC.y+6.5,0,8);add(HC.x-3,HC.y-3,0,0)}
  CAPPED=false;const k=Math.min(cw/(maxX-minX),ch/((maxY-minY)/.8))*.98,vh=ch/k;return{k,x:(minX+maxX)/2,y:minY-.17*vh+vh/2}}
 function render(){const cw=cv.width,ch=cv.height,ct=camTarget();CAM.k+=(ct.k-CAM.k)*.06;CAM.x+=(ct.x-CAM.x)*.06;CAM.y+=(ct.y-CAM.y)*.06;const k=CAM.k;
- X.setTransform(1,0,0,1,0,0);if(!BGC||BGC.width!=cw||BGC.height!=ch)BGC=tex(cw,ch,q=>{const sg=q.createLinearGradient(0,0,0,ch);sg.addColorStop(0,'#07061a');sg.addColorStop(.55,'#22204f');sg.addColorStop(1,'#5a3566');q.fillStyle=sg;q.fillRect(0,0,cw,ch);
-  STARS.forEach(([a,b,p])=>{q.fillStyle=`rgba(255,250,235,${(.35+.35*Math.sin(p))*(1-b)})`;q.fillRect(a*cw,b*ch*.7,DPR*1.2,DPR*1.2)});
-  const mx=cw*.8,my=ch*.12,r=Math.min(cw,ch)*.05,g=q.createRadialGradient(mx,my,0,mx,my,r*4);g.addColorStop(0,'rgba(255,240,200,.2)');g.addColorStop(1,'rgba(255,240,200,0)');q.fillStyle=g;q.fillRect(mx-r*4,my-r*4,r*8,r*8);q.fillStyle='#f4ecd6';q.beginPath();q.arc(mx,my,r,0,7);q.fill()});
+ X.setTransform(1,0,0,1,0,0);if(!BGC||BGC.width!=cw||BGC.height!=ch)BGC=tex(cw,ch,q=>{const sg=q.createLinearGradient(0,0,0,ch);sg.addColorStop(0,'#07061a');sg.addColorStop(.55,'#22204f');sg.addColorStop(1,'#5a3566');q.fillStyle=sg;q.fillRect(0,0,cw,ch);if(IM.sky){const s=Math.max(cw/IM.sky.width,ch/IM.sky.height);q.drawImage(IM.sky,(cw-IM.sky.width*s)/2,(ch-IM.sky.height*s)/2,IM.sky.width*s,IM.sky.height*s)}else
+  (IM.sky?[]:STARS).forEach(([a,b,p])=>{q.fillStyle=`rgba(255,250,235,${(.35+.35*Math.sin(p))*(1-b)})`;q.fillRect(a*cw,b*ch*.7,DPR*1.2,DPR*1.2)});
+  const mx=cw*.8,my=ch*.12,r=Math.min(cw,ch)*.05,g=q.createRadialGradient(mx,my,0,mx,my,r*4);g.addColorStop(0,'rgba(255,240,200,.2)');g.addColorStop(1,'rgba(255,240,200,0)');q.fillStyle=g;q.fillRect(mx-r*4,my-r*4,r*8,r*8);if(IM.moon){q.clearRect(0,0,0,0);const sz=r*5.2;q.drawImage(IM.moon,mx-sz/2,my-sz/2,sz,sz)}else{q.fillStyle='#f4ecd6';q.beginPath();q.arc(mx,my,r,0,7);q.fill()}});
  backdrop(cw,ch,k);
  if(FLASH>0){X.fillStyle=`rgba(200,220,255,${FLASH*.35})`;X.fillRect(0,0,cw,ch);FLASH-=.04}
  drawWorld(k,cw/2-CAM.x*k,ch/2-CAM.y*k);
